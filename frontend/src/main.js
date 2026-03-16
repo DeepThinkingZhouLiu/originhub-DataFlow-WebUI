@@ -11,6 +11,13 @@ import PowerEditor from "@creatorsn/powereditor3";
 import "@creatorsn/powereditor3/powereditor3.css";
 
 import apiPlugin from '@/axios'
+import { initAxiosWithConfig } from '@/axios/config'
+
+const urlParams = new URLSearchParams(window.location.search)
+const initialApiBaseUrl = urlParams.get('dcaiApiBase')
+if (initialApiBaseUrl) {
+    initAxiosWithConfig({ apiBaseUrl: initialApiBaseUrl })
+}
 
 const app = createApp(App)
 app.use(VueFluent);
@@ -41,3 +48,13 @@ app.config.globalProperties.$Guid = () => {
 app.use(apiPlugin);
 
 app.mount('#app')
+
+// PostMessage bridge: receive JWT + apiBaseUrl from dcai-demo-platform host
+window.addEventListener('message', (event) => {
+    if (event.data?.type === 'DCAI_INIT') {
+        initAxiosWithConfig({
+            token: event.data.token,
+            apiBaseUrl: event.data.apiBaseUrl,
+        })
+    }
+})

@@ -35,3 +35,12 @@ ax.interceptors.request.use(
 )
 
 export default ax
+
+/**
+ * Called by PostMessage bridge when embedded in dcai-demo-platform iframe.
+ * Overrides baseURL and injects JWT token for all subsequent requests.
+ */
+export function initAxiosWithConfig({ token, apiBaseUrl }) {
+    if (apiBaseUrl) ax.defaults.baseURL = apiBaseUrl
+    if (token) ax.defaults.headers.common['Authorization'] = `Bearer ${token}`
+}
